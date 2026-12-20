@@ -1,0 +1,21 @@
+name = "npd"
+defaultTargets = ["ShortNPD", "Challenge", "Solution"]
+
+# Exact commit. The Challenge imports only Mathlib.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+# The proof of NP = D (18 modules, built by glob; there is no root file).
+[[lean_lib]]
+name = "ShortNPD"
+globs = ["ShortNPD.+"]
+
+# Statement only (imports Mathlib only).
+[[lean_lib]]
+name = "Challenge"
+
+# The proved theorem, under the same name and type as in Challenge.
+[[lean_lib]]
+name = "Solution"

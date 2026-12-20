@@ -1,0 +1,147 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "NP = D: nondeterministic polynomial time equals Diophantine sets with short witnesses"
+  description: >-
+    A Lean 4 proof that the class D of Adleman and Manders (Diophantine complexity, FOCS 1976)
+    equals NP. A set L of natural numbers is in D when there exist an integer polynomial
+    F(x, w_1, ..., w_k) and a polynomial p such that x lies in L exactly when F(x, w) = 0 for some
+    natural numbers w_i below 2^p(size x), where size x is the binary length of x. It is in NP
+    when a nondeterministic Turing machine with one two-way infinite tape, started on the binary
+    digits of x, reaches its accepting state within p(size x) steps exactly when x lies in L. The
+    main theorem, ShortNPD.np_eq_d, states that the two classes coincide; both inclusions are
+    proved, with no hypotheses, from the axioms propext, Quot.sound and Classical.choice. The
+    inclusion of NP in D, asked by Adleman and Manders, was first proved by J. Yu (2026); this
+    development formalizes a different, shorter argument. Bitwise inclusion of binary words is
+    expressed by one polynomial through binomial coefficients modulo the primes between U and 2U;
+    the binomial coefficients C(T, U) with T of polynomially many bits are obtained from
+    (1 + B)^T modulo B^k through Legendre-type rational approximations to the logarithm; powers are
+    described by Pell equations; and an accepting run of a machine is written as boundedly many
+    such inclusions together with linear equations. The converse inclusion simulates the
+    verification of F(x, w) = 0 by a one-tape machine that keeps all monomials of bounded degree in
+    the running values and never multiplies.
+  authors:
+    - "David Ganz"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "David Ganz"
+
+classification:
+  arxiv: ["cs.CC", "math.LO"]
+  msc2020: ["68Q15", "03D15", "11U05", "11D99"]
+
+sources:
+  - title: "A fixed Diophantine verifier for native binary bitwise inclusion"
+    authors:
+      - "Jingyang Yu"
+    id: "hexagon:2612.00279"
+    type: "paper"
+    relationship: "independently-proves"
+    note: >-
+      First proof of NP = D. The present formalization proves the same theorem by a different,
+      shorter argument; it takes from this paper the idea of describing powers by Pell equations.
+      Neither Yu's text nor any Lean code of Yu's is formalized or imported here.
+    author_endorsement: "not-contacted"
+  - title: "Diophantine complexity"
+    authors:
+      - "Leonard Adleman"
+      - "Kenneth Manders"
+    id: "doi:10.1109/SFCS.1976.24"
+    type: "paper"
+    location: "17th Annual Symposium on Foundations of Computer Science (FOCS 1976), IEEE, 81-88"
+    relationship: "background"
+    note: >-
+      Defines the class D and asks whether NP is contained in D. The definitions InD and InNP in
+      Challenge.lean follow this paper (sets of natural numbers, witnesses in natural numbers of
+      polynomially bounded binary length).
+    author_endorsement: "n/a"
+  - title: "A short proof of NP = D, with a small exponent"
+    authors:
+      - "David Ganz"
+    type: "unpublished manuscript"
+    relationship: "formalizes"
+    note: >-
+      Informal note (not peer reviewed) giving the argument formalized here. Its explicit witness
+      sizes (about n^8 bits for bitwise inclusion of n-bit words, about t^16 bits for one-tape
+      time t), its soundness over all integers, and its Diophantine definitions of binomial
+      coefficients and factorials are not formalized.
+    author_endorsement: "participated"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+    note: "Uses Mathlib.NumberTheory.PellMatiyasevic for the Pell-equation description of powers."
+
+status:
+  scope: >-
+    Formalized: NP = D for sets of natural numbers, both inclusions, with no hypotheses
+    (ShortNPD.np_eq_d). NP is defined by nondeterministic one-tape Turing machines with a two-way
+    infinite tape accepting within a polynomial number of steps; D by one integer polynomial with
+    natural-number witnesses below 2^p(size x). Not formalized: the explicit witness-length
+    exponents of the informal note, soundness of the polynomial over all integers (the formal D
+    uses natural-number witnesses, as in Adleman-Manders), the Diophantine definitions of
+    binomial coefficients and factorials, and multi-tape or random-access machine models.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+  main_results:
+    - declaration: "ShortNPD.np_eq_d"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude (Anthropic)"]
+      framework: "Claude Code"
+      tool_setup: >-
+        AI coding agents wrote the Lean source from the informal note, ran lean builds module by
+        module, and ran the axiom and kernel checks; a human chose the target and directed the
+        work.
+      cost:
+        wall_time: "about two days (2026-12-06 to 2026-12-07), including the port to the module system and Lean v4.36"
+        spend_usd: "subscription-based"
+        hardware: "local machine plus API"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    The informal proof was written first, then formalized by AI agents under human direction.
+    OpenAI Codex prepared the submission package and checked the port.
+    The port to the Lean module system and to Lean v4.36 changed proofs only: numeral identities
+    proved by rfl are proved by norm_num, a few polynomial-coefficient expressions follow the
+    renamed Mathlib API, and ShortNPD.Short.powVar carries set_option maxHeartbeats 1600000.
+
+fidelity:
+  divergences: >-
+    Inputs are natural numbers read through their binary digits; a set in NP is accepted by a
+    nondeterministic one-tape Turing machine with a two-way infinite tape, which defines the usual
+    class NP since multi-tape machines are simulated with quadratic overhead. Acceptance means
+    that some run is in the accepting state after at most p(size x) steps. D uses natural-number
+    witnesses bounded by 2^p(size x), as in Adleman-Manders. No other divergence is known.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "none"
+  notes: >-
+    No human line-by-line review of the Lean source. The Challenge statement and definitions were
+    compared with Adleman-Manders' definition of D. The Challenge and Solution declarations were
+    printed with pp.explicit and found identical; the theorem depends only on propext,
+    Classical.choice and Quot.sound; every module was replayed with leanchecker. The informal
+    note has not been peer reviewed.
+
+alignment:
+  namespace: "ShortNPD"
+  statements:
+    - source: "Adleman-Manders 1976, the question whether NP = D; Yu, hexagon:2612.00279, main theorem"
+      lean: "ShortNPD.np_eq_d"
+      module: "Solution"
+      status: "proved"
+      note: "Both inclusions, for sets of natural numbers, with the definitions InNP and InD of Challenge.lean."
+
+acknowledgements: >-
+  Mathlib (including Mathlib.NumberTheory.PellMatiyasevic) and Lean 4. Thanks to J. Yu, whose
+  proof of NP = D came first and from whom the Pell description of powers is borrowed.
